@@ -8,6 +8,8 @@ const TIME_COLOR = '#888888'
 const LABELS_MIN_COLUMNS = 70
 /** Terminal width from which each bar also shows its quota % and time left. */
 const NUMBERS_MIN_COLUMNS = 90
+/** Desktop: bar cells. The footer cuts what does not fit beside the model name. */
+const DESKTOP_BAR_WIDTH = 8
 const CTX_COLOR = '#7BD88F'
 const CTX_WARN_COLOR = '#FF5F5F'
 /** Engine hint parts: true = always show, false = always hide, 'wide' = only from NUMBERS_MIN_COLUMNS. Unlisted parts show. */
@@ -29,6 +31,15 @@ function cellColors(c: Cell): { color?: string; backgroundColor?: string } {
   if (c.top) return { color: QUOTA_COLOR }
   if (c.bottom) return { color: TIME_COLOR }
   return {}
+}
+
+/**
+ * Desktop cells are the terminal's, but where the two bars overlap: a text background stands
+ * taller than an upper half block, so that cell is the time bar's lower half on a quota background.
+ */
+function desktopCell(c: Cell): { ch: string; color?: string; backgroundColor?: string } {
+  if (c.top && c.bottom) return { ch: '▄', color: TIME_COLOR, backgroundColor: QUOTA_COLOR }
+  return { ch: glyph(c), ...cellColors(c) }
 }
 
 export const register: Register = (on) => {
@@ -72,6 +83,7 @@ export const register: Register = (on) => {
 
   // Drawn in place of the hint line under the prompt; the engine's hint text follows, dim.
   on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {
+    if (e.surface === 'desktop') return next(e)
     const list = meters(await read($, limitsAtom), new Date(await $.clock.now()), barWidthFor(e.viewport?.columns))
     const ctx = contextMeter((await read($, contextAtom)) ?? undefined)
     const narrow = (e.viewport?.columns ?? 0) < NUMBERS_MIN_COLUMNS
@@ -117,6 +129,32 @@ export const register: Register = (on) => {
           ) : null}
           {hint ? <Text dimColor>{'  ' + hint}</Text> : null}
         </Text>
+      </Box>
+    )
+  })
+
+  // Desktop: the footer's mode labels share the model name's line, so the meter takes no
+  // row of its own. Only text draws there (boxes and SVG vanish): use the half-block bars.
+  on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
+    if (e.surface !== 'desktop') return next(e)
+    const list = meters(await read($, limitsAtom), new Date(await $.clock.now()), DESKTOP_BAR_WIDTH)
+    if (list.length === 0) return next(e)
+    const { Box, Text } = $.ui.resolve(e)
+    return (
+      <Box flexDirection="row" alignItems="center" columnGap={1}>
+        <Text>
+          {list.map((m, i) => (
+            <Text key={m.label}>
+              <Text dimColor>{(i > 0 ? ' ' : '') + (m.label === 'week' ? '7d' : m.label) + '▕'}</Text>
+              {m.cells.map((c, j) => {
+                const { ch, ...colors } = desktopCell(c)
+                return <Text key={String(j)} mono {...colors}>{ch}</Text>
+              })}
+              <Text dimColor>▏</Text>
+            </Text>
+          ))}
+        </Text>
+        {await next(e)}
       </Box>
     )
   })

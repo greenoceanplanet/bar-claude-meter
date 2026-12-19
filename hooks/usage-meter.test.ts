@@ -119,3 +119,38 @@ test('bar width follows the terminal', () => {
   expect(barWidthFor(120)).toBe(10)
   expect(barWidthFor(300)).toBe(10)
 })
+
+test('desktop draws text bars in the footer, the terminal under the prompt', async ($, on) => {
+  on('session.model', () => ({ value: 'claude-sonnet-5-5' }))
+  on('session.usage', () => ({ value: { startedAt: 0, rateLimits: [five(30)], context: { tokens: 90_000, window: 200_000, percent: 45 } } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.now', () => ({ value: NOW.getTime() }))
+  on('clock.every', () => ({ value: undefined }))
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return h(Text, {}, 'engine') as never
+  })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const viewport = { columns: 120, rows: 40 }
+  const footer = await $.ui.mount({
+    plugin: 'bar-claude-meter', component: 'SessionMode', surface: 'desktop', viewport,
+    props: { modes: [] },
+  })
+  expect(await footer.find({ type: 'Text', text: /5h▕/ })).toBeDefined()
+  expect(await footer.find({ type: 'Text', text: /engine/ })).toBeDefined()
+  expect(await footer.find({ type: 'Text', text: /Sonnet/ })).toBeUndefined()
+  expect(await footer.find({ type: 'Text', text: /C45%/ })).toBeUndefined()
+  // 70% quota, 50% time on 8 cells: 4 overlapping, 2 quota only, 2 empty.
+  expect(await footer.find({ type: 'Text', text: /▕▄▄▄▄▀▀ {2}▏/ })).toBeDefined()
+  await footer.unmount()
+
+  for (const surface of ['desktop', 'terminal'] as const) {
+    const hint = await $.ui.mount({
+      plugin: 'bar-claude-meter', component: 'PromptHint', surface, viewport,
+      props: { hint: '', isDraft: false, isWorking: false },
+    })
+    expect((await hint.find({ type: 'Text', text: /70%/ })) !== undefined).toBe(surface === 'terminal')
+    await hint.unmount()
+  }
+})

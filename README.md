@@ -2,13 +2,15 @@
 
 **English** | [한국어](README.ko.md)
 
-See how much of your Claude usage is left, right under the prompt in Claude Code.
+See how much of your Claude usage is left, right under the prompt in Claude Code, in the terminal and in the desktop app.
 
 ![bar-claude-meter in Claude Code](docs/screenshot.png)
 
-The line under the prompt shows your model and effort, a bar each for the 5-hour and the weekly (7-day) limits, and how full your context window is. You can see how close you are to a limit without typing `/usage`.
+The line under the prompt shows a bar each for the 5-hour and the weekly (7-day) limits. In the terminal it also shows your model and effort, and how full your context window is. You can see how close you are to a limit without typing `/usage`.
 
 ## Reading the line
+
+### Terminal
 
 ```
 Opus 5.5 medium  5h▕██████▏92% 4h23m  7d▕█████ ▏80% 3d18h  C5%
@@ -23,6 +25,14 @@ Opus 5.5 medium  5h▕██████▏92% 4h23m  7d▕█████ ▏80
 | `4h23m` (gray) | Time left until that window resets. |
 | `C5%` | Context window used. Turns red at 80%. |
 
+On narrow terminals the line shortens itself: below 90 columns the numbers are hidden, and below 70 columns the `5h`/`7d` labels go too.
+
+### Desktop app
+
+Only the `5h` and `7d` bars show, to the left of the model name on the line under the prompt. The model and context usage are left out because the app already shows them, and so are the percent and time-left numbers.
+
+### Reading a bar
+
 Each bar is two bars in one row:
 
 - **Top half, orange:** usage left.
@@ -32,16 +42,15 @@ If the orange bar is longer than the gray one, you are using less than your pace
 
 You also get a notification when a 5-hour or weekly limit reaches 80% and again at 90% used.
 
-On narrow terminals the line shortens itself: below 90 columns the numbers are hidden, and below 70 columns the `5h`/`7d` labels go too.
-
 ## Before you install
 
 - **Claude Code**, signed in with a **Claude subscription** (Pro or Max). With an API key there are no 5-hour or weekly limits, so no bars appear.
-- Tested with Claude Code v2.1.303. Check yours with `claude --version`, and update with `claude update` if it is older.
+- The terminal view was tested with Claude Code v2.1.303; the desktop view is built for v2.1.353. Check yours with `claude --version`, and update with `claude update` if it is older.
+- The VS Code extension shows no bars.
 
 ## Install
 
-**Easiest: ask Claude.** Paste `Install the plugin from https://github.com/greenoceanplanet/bar-claude-meter` into Claude Code. It runs steps 1–2 below for you; then restart Claude Code (or type `/reload-plugins`).
+**Easiest: ask Claude.** Paste `Install the plugin from https://github.com/greenoceanplanet/bar-claude-meter` into Claude Code. It runs steps 1–2 below for you; then restart Claude Code (or type `/reload-plugins`). In the desktop app, use this way and then open a new session. One install covers both the terminal and the desktop app.
 
 To do it yourself:
 
@@ -97,7 +106,8 @@ Restart Claude Code after an update.
 | Problem | What to check |
 | --- | --- |
 | No bars at all | Send one message first. If still nothing, check that you are signed in with a subscription and not an API key (`/status`). |
-| Only some parts show | Your terminal is narrow. Widen the window to 90 columns or more to see the numbers. |
+| Only some parts show in the terminal | Your terminal is narrow. Widen the window to 90 columns or more to see the numbers. |
+| The desktop app cuts the end off with `…` | There is not enough room left of the model name. Try a wider window. |
 | `/plugin` not found | Update Claude Code: `claude update`. |
 
 ## Credits
