@@ -107,7 +107,7 @@ Restart Claude Code after an update.
 | --- | --- |
 | No bars at all | Send one message first. If still nothing, check that you are signed in with a subscription and not an API key (`/status`). |
 | Only some parts show in the terminal | Your terminal is narrow. Widen the window to 90 columns or more to see the numbers. |
-| The desktop app cuts the end off with `…` | There is not enough room left of the model name. Try a wider window. |
+| The desktop app cuts the end off with `…` | The app gives this spot a fixed width, so widening the window does not help. Update the plugin; if it still happens, please open an issue. |
 | `/plugin` not found | Update Claude Code: `claude update`. |
 
 ## Credits

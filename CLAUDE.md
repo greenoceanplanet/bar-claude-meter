@@ -25,7 +25,7 @@ Claude 사용량(5시간/주간 rate limit)을 상태줄에 보여주는 `usage-
 - 플러그인/marketplace 이름은 `bar-claude-meter` (v0.2.0에서 `meter-js`에서 변경. `claude-` 접두어는 Anthropic 예약이라 불가, 중간에 claude는 허용됨). 폴더명은 claude-meter (원본 `usage-meter`와 충돌 방지)
 - 패키지 매니저는 가급적 pnpm, uv
 - 하단 상태줄($.ui.status)은 색 불가 → 입력창 아래 힌트줄(PromptHint)을 대신 그림(엔진 힌트는 뒤에 흐리게). 예전엔 AbovePrompt band 사용. band 바깥 Box에 음수 margin을 주면 band가 아예 안 보임. 입력창 위 빈 줄은 엔진 기본 간격이라 못 줄임. atom 갱신만으로는 힌트줄이 다시 안 그려짐 → $.ui.invalidate("ui.render") 필요
-- 데스크톱(e.surface): 힌트줄·SessionMode는 글자만 그려짐(Box 크기·Svg 사라짐). 모델명·C%는 앱이 제공해 뺌, 폭이 넘치면 …로 잘림(8칸이 적당). 글자 배경이 ▀보다 위로 높아, 두 막대가 겹치는 칸만 mono ▄(글자=회색, 배경=주황). promptBorder는 반투명이라 가림색 불가. AbovePrompt는 Svg가 되지만 상자 높이를 못 줄여 버림
+- 데스크톱(e.surface): 힌트줄·SessionMode는 글자만 그려짐(Box 크기·Svg 사라짐). 모델명·C%는 앱이 제공해 뺌, 폭은 창 크기와 무관하게 24ch 고정, 넘치면 …로 잘림(8칸+mono │가 한계, 여유 약 4px. ▕▏는 Windows에서 넓은 대체 글꼴로 그려져 넘침). 훅 실행 환경엔 `process`가 없어 OS 구분 불가. 빈칸은 nbsp(일반 공백은 합쳐짐). 글자 배경이 ▀보다 위로 높아, 두 막대가 겹치는 칸만 mono ▄(글자=회색, 배경=주황). promptBorder는 반투명이라 가림색 불가. AbovePrompt는 Svg가 되지만 상자 높이를 못 줄여 버림
 - VS Code에는 표시하지 않음(사용자가 VS Code용 extension을 따로 만들어 씀)
 
 ## 다음 할 일

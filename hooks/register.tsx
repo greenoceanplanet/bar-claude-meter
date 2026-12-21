@@ -8,7 +8,7 @@ const TIME_COLOR = '#888888'
 const LABELS_MIN_COLUMNS = 70
 /** Terminal width from which each bar also shows its quota % and time left. */
 const NUMBERS_MIN_COLUMNS = 90
-/** Desktop: bar cells. The footer cuts what does not fit beside the model name. */
+/** Desktop: bar cells. The app caps this spot at 24ch whatever the window width, and cuts the rest with "…". */
 const DESKTOP_BAR_WIDTH = 8
 const CTX_COLOR = '#7BD88F'
 const CTX_WARN_COLOR = '#FF5F5F'
@@ -39,7 +39,8 @@ function cellColors(c: Cell): { color?: string; backgroundColor?: string } {
  */
 function desktopCell(c: Cell): { ch: string; color?: string; backgroundColor?: string } {
   if (c.top && c.bottom) return { ch: '▄', color: TIME_COLOR, backgroundColor: QUOTA_COLOR }
-  return { ch: glyph(c), ...cellColors(c) }
+  // HTML collapses runs of plain spaces, which would shorten the bar's empty end.
+  return { ch: !c.top && !c.bottom ? '\u00a0' : glyph(c), ...cellColors(c) }
 }
 
 export const register: Register = (on) => {
@@ -145,12 +146,13 @@ export const register: Register = (on) => {
         <Text>
           {list.map((m, i) => (
             <Text key={m.label}>
-              <Text dimColor>{(i > 0 ? ' ' : '') + (m.label === 'week' ? '7d' : m.label) + '▕'}</Text>
+              <Text dimColor>{(i > 0 ? ' ' : '') + (m.label === 'week' ? '7d' : m.label)}</Text>
               {m.cells.map((c, j) => {
                 const { ch, ...colors } = desktopCell(c)
                 return <Text key={String(j)} mono {...colors}>{ch}</Text>
               })}
-              <Text dimColor>▏</Text>
+              {/* Not ▕ ▏: Windows draws those from a wide fallback font, which overflows the 24ch. */}
+              <Text mono dimColor>│</Text>
             </Text>
           ))}
         </Text>

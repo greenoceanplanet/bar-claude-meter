@@ -137,12 +137,12 @@ test('desktop draws text bars in the footer, the terminal under the prompt', asy
     plugin: 'bar-claude-meter', component: 'SessionMode', surface: 'desktop', viewport,
     props: { modes: [] },
   })
-  expect(await footer.find({ type: 'Text', text: /5h▕/ })).toBeDefined()
+  expect(await footer.find({ type: 'Text', text: /5h▄/ })).toBeDefined()
   expect(await footer.find({ type: 'Text', text: /engine/ })).toBeDefined()
   expect(await footer.find({ type: 'Text', text: /Sonnet/ })).toBeUndefined()
   expect(await footer.find({ type: 'Text', text: /C45%/ })).toBeUndefined()
   // 70% quota, 50% time on 8 cells: 4 overlapping, 2 quota only, 2 empty.
-  expect(await footer.find({ type: 'Text', text: /▕▄▄▄▄▀▀ {2}▏/ })).toBeDefined()
+  expect(await footer.find({ type: 'Text', text: /5h▄▄▄▄▀▀\u00a0{2}│/ })).toBeDefined()
   await footer.unmount()
 
   for (const surface of ['desktop', 'terminal'] as const) {
