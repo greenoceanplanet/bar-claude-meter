@@ -76,6 +76,8 @@ Run these inside Claude Code (in the prompt, not in your system shell).
 
 If you prefer menus, type `/plugin`, open **Marketplaces** to add `greenoceanplanet/bar-claude-meter`, then pick `bar-claude-meter` from **Discover**.
 
+**Recommended: turn on auto-update.** It is off by default, so without it you stay on the version you installed and miss fixes. In the terminal, type `/plugin`, then go to **Marketplaces** → **bar-claude-meter** → **Enable auto-update**. See [Getting updates](#getting-updates).
+
 > Mods run with the same access as Claude Code itself; they are not sandboxed. The source is short. Read [`hooks/register.tsx`](hooks/register.tsx) and [`hooks/meter.ts`](hooks/meter.ts) before installing if you like.
 
 ## Getting updates

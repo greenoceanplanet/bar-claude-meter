@@ -76,6 +76,8 @@ Opus 5.5 medium  5h▕██████▏92% 4h23m  7d▕█████ ▏80
 
 메뉴로 하고 싶다면 `/plugin`을 입력하고 **Marketplaces**에서 `greenoceanplanet/bar-claude-meter`를 추가한 뒤 **Discover**에서 `bar-claude-meter`를 고르면 됩니다.
 
+**권장: 자동 업데이트 켜기.** 기본으로 꺼져 있어서, 켜 두지 않으면 처음 설치한 버전에 머물러 이후 수정 사항을 받지 못합니다. 터미널에서 `/plugin`을 입력하고 **Marketplaces** → **bar-claude-meter** → **Enable auto-update**를 고르세요. 자세한 내용은 [업데이트 받기](#업데이트-받기)에 있습니다.
+
 > Mod는 샌드박스 없이 Claude Code와 같은 권한으로 실행됩니다. 소스가 짧으니 설치 전에 [`hooks/register.tsx`](hooks/register.tsx)와 [`hooks/meter.ts`](hooks/meter.ts)를 한번 훑어보셔도 좋습니다.
 
 ## 업데이트 받기
